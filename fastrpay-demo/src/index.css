@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-ink: #07080a;
+  --color-panel: #0e1014;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-muted: #8a8f9a;
+  --color-brand: #9945ff;
+  --color-mint: #14f195;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-ink); color: #d4d6dc; -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* packet travelling along a track (left: 0% -> 100%) */
+@keyframes travel { from { left: 0%; } to { left: 100%; } }
+@keyframes travel-back { from { left: 100%; } to { left: 0%; } }
+@keyframes fill { from { width: 0%; } to { width: 100%; } }
+@keyframes fill-back { from { width: 0%; margin-left: 100%; } to { width: 100%; margin-left: 0%; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes blink { 50% { opacity: 0; } }
+
+.anim-pop { animation: pop .35s ease-out both; }
+.caret::after { content: "▋"; margin-left: 2px; animation: blink 1s steps(1) infinite; color: var(--color-mint); }
+
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #262932; border-radius: 4px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+input[type="range"] { accent-color: var(--color-brand); }
+select, input { color-scheme: dark; }

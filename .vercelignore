@@ -1,0 +1,6 @@
+# Deploying from the repo root only needs the demo app.
+/*
+!/vercel.json
+!/fastrpay-demo
+/fastrpay-demo/node_modules
+/fastrpay-demo/dist
