@@ -23,6 +23,8 @@ export default function App() {
   const [params, setParams] = useState(DEFAULT_PARAMS);
   const pricing = useMemo(() => computeAll(params), [params]);
   const [mc, setMc] = useState(null);
+  // UMI connection: Simulated (default) or Live through /api/umi. Kept here so it survives tab switches.
+  const [umi, setUmi] = useState({ mode: 'sim', fallback: true, health: null, config: null });
 
   // Monte Carlo check (100,000 paths) runs after the inputs settle, off the first paint.
   useEffect(() => {
@@ -58,14 +60,16 @@ export default function App() {
             ))}
           </nav>
           <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono">
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line text-mint"><span className="w-1.5 h-1.5 rounded-full bg-mint animate-pulse" />Drunix ledger</span>
-            <span className="px-2.5 py-1 rounded-full border border-line text-sky-300">wCBDC · INR</span>
+            <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${umi.mode === 'live' ? 'border-mint/40 text-mint' : 'border-line text-[#b5b8c0]'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${umi.mode === 'live' ? 'bg-mint animate-pulse' : 'bg-[#6b7080]'}`} />UMI · {umi.mode === 'live' ? 'live' : 'simulated'}
+            </span>
+            <span className="px-2.5 py-1 rounded-full border border-line text-sky-300">Drunix · wCBDC</span>
           </div>
         </div>
       </header>
 
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {tab === 'flow' && <TradeFlow pricing={pricing} goPricing={() => go('pricing')} />}
+        {tab === 'flow' && <TradeFlow pricing={pricing} goPricing={() => go('pricing')} umi={umi} setUmi={setUmi} />}
         {tab === 'pricing' && <BondPricing pricing={pricing} setParams={setParams} mc={mc} />}
         {tab === 'terminal' && <TerminalReplay pricing={pricing} mc={mc} />}
       </main>

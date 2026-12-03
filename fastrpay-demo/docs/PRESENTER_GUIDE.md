@@ -1,7 +1,9 @@
 # FastrPay Demo: Presenter Guide
 
 How to present the demo once it is open in the browser: what to click, what to point at, and what to say.
-For a full description of every feature, see [FEATURES.md](FEATURES.md).
+
+- Every feature in detail: [FEATURES.md](FEATURES.md)
+- Starting the app, live UMI setup and deployment: [UMI_INTEGRATION.md](UMI_INTEGRATION.md)
 
 Each part of the script uses three labels:
 
@@ -11,241 +13,210 @@ Each part of the script uses three labels:
 
 ---
 
-## Before you go live (2 minutes)
+## Before you go live (3 minutes)
 
 | ✔ | Check |
 | --- | --- |
-| ☐ | Open the deployed URL in **Chrome or Edge**, in a fresh tab or window. Close unrelated tabs. |
-| ☐ | **Full-screen the browser** (`F11`). On a 1080p screen, set browser zoom to **80–90%** (`Ctrl` + `−`) so the stepper, animation and step detail fit on one screen. |
-| ☐ | **Refresh the page** (`F5`). Nothing is saved, so a refresh always returns the demo to its default state. |
-| ☐ | Do one dry run of **Run full flow** to warm up fonts and animations. Then refresh again. |
-| ☐ | Stay on the browser tab while animations run. Browsers pause animations in hidden or background tabs. |
-| ☐ | Bookmark the deep links in case you need to jump: `…/#flow`, `…/#pricing`, `…/#terminal`. |
+| ☐ | Open the deployed URL in **Chrome or Edge**, in a fresh window. Close unrelated tabs. |
+| ☐ | Full screen (`F11`). On a 1080p screen set zoom to **80–90%** (`Ctrl` + `−`). |
+| ☐ | **Refresh** (`F5`). Nothing is saved, so a refresh always returns to the default state. |
+| ☐ | **Decide: Simulated or Live UMI.** In **Trade Flow → UMI connection**, pick **Live UMI**. The connection test runs by itself. |
+| | • Pill says **UMI reachable** → present in **Live UMI**. Every step sends its real request to the sandbox. |
+| | • Pill says **Not reachable** → switch back to **Simulated**. The demo is identical, except the responses are generated locally. |
+| ☐ | Leave **"If a live call fails, keep going…"** ticked. A slow or failed call then can't derail the presentation. |
+| ☐ | Do one dry run of **Run full flow**, then refresh again. |
+| ☐ | Stay on the browser tab while animations run (browsers pause them in background tabs). |
 
-**Default state after a refresh:** Sell · HDFC Bank (maker) → HSBC (counterparty) · 1,000 units · 1 faulty validator ·
-bond fair value **98.316**.
+**Default state after a refresh:** Sell · HDFC Bank (maker, org1) → HSBC (counterparty, org2) · 1,000 units ·
+CSE scenario **Settles** · UMI **Simulated** · T2BOND fair value **98.316**.
+
+> **Rehearsing offline?** Run `npm run mock:umi` and `npm run dev:mock` (see UMI_INTEGRATION.md). **Live UMI** then
+> talks to a local stand-in that behaves like the sandbox.
 
 ---
 
 ## Run of show
 
-| Part | Tab | Time | Feature shown |
+| Part | Tab | Time | Feature |
 | --- | --- | --- | --- |
-| 1. Opening | Trade Flow | 0:30 | What the demo is |
-| 2. Sell, step by step | Trade Flow | 3:00 | Six API calls and atomic DvP |
-| 3. Atomic failure | Trade Flow | 1:00 | BFT quorum, nothing moves |
-| 4. Swap | Trade Flow | 1:00 | Three legs, one atomic settlement |
-| 5. Bid | Trade Flow | 1:00 | Auction, best bid settles |
-| 6. Where the price comes from | Bond Pricing | 2:30 | Kalman → Vasicek → price → LTV → collateral |
-| 7. The engine run | Engine Terminal | 1:00 | Same numbers as the CLI run |
-| 8. Close | any | 0:30 | Summary |
+| 1. Opening | Trade Flow | 0:30 | The architecture in one sentence |
+| 2. Sell, step by step | Trade Flow | 3:30 | Six UMI calls, the CSE / DCE batch, atomic DvP on Drunix + wCBDC |
+| 3. When things go wrong | Trade Flow | 1:30 | Quorum lost (REJECTED) and Lock expires (ABORTING → RELEASED) |
+| 4. Swap and Bid | Trade Flow | 1:30 | Three legs; auction |
+| 5. Where the price comes from | Bond Pricing | 2:30 | Kalman → Vasicek → price → LTV → collateral |
+| 6. The engine run | Engine Terminal | 1:00 | Same numbers as the CLI |
+| 7. Close | any | 0:30 | Summary |
 
-That's about **10 minutes** in total. For a **3-minute version**, see [the end of this guide](#the-3-minute-version).
+That's about **11 minutes**. For the short version, see [The 3-minute version](#the-3-minute-version).
 
 ---
 
 ## 1. Opening (0:30)
 
-<img src="images/01-trade-flow-overview.png" width="720" alt="Trade Flow start screen">
-
-**Point at:** the three tabs in the header, then the **SANDBOX**, **Drunix ledger** and **wCBDC · INR** badges.
+**Point at:** the page title "DvP lifecycle", then the header pills **UMI · live/simulated**
+and **Drunix · wCBDC**.
 
 **Say:**
-- "This is FastrPay's coordination and settlement engine settling a tokenized bond against wholesale CBDC."
-- "Four banks take part: HDFC, HSBC, Citi and Bank of America. They're illustrative, and every number is a dummy."
-- "We'll trade the bond first, then show where its price comes from, then show that it matches the engine's own
-  command-line run."
+- "The buyer and seller trade on the **Marketplace / UMI**. **FastrPay's CSE**, the coordination and settlement
+  engine running on permissioned **DCE** nodes, coordinates both legs. The bond lives on **Drunix**, and the cash on the
+  **wCBDC Platform**."
+- If you're in Live UMI mode: "Every step you'll see is a real API call to the UMI sandbox."
+- "The four banks are illustrative, and every number is a dummy."
 
 ---
 
-## 2. Sell, step by step (3:00)
+## 2. Sell, step by step (3:30)
 
-Use **Run step** rather than **Run full flow** here, so you control the pace.
+Use **Run step** so you control the pace.
 
-**Point at (before clicking):** the **Trade ticket**, Leg A delivers 1,000 BOND-1 from HDFC to HSBC, and Leg B pays
-₹98,316 wCBDC from HSBC to HDFC. Both go *through escrow*.
+**Point at (first):** the **Trade ticket**. The asset leg (Drunix · SILT) delivers 1,000 `T2BOND-HDFC-…` from HDFC to
+HSBC. The cash leg (wCBDC · SI13) pays ₹98,316 from HSBC to HDFC. Each goes through **LockAsset** or **Earmark** first.
 
-**Say:** "HDFC is selling 1,000 units of a tokenized corporate bond to HSBC at its fair value of 98.316.
-The price comes from a Vasicek model. I'll come back to that."
+**Say:** "HDFC sells 1,000 units of a tokenized bond to HSBC at its Vasicek fair value of 98.316."
 
 ### Step 1 · ReqTransact
 **Click:** **Run step 1**.
-**Point at:** the packet travelling HDFC → FSP → Ledger → Offer, then the green pill
-"SELL_OFFER published · Block #1042". Then the status chips `MAKER_SUBMITTED → CHECKER_APPROVED → PUBLISHED`,
-and in **Request preview** `"txnType": "SELL_OFFER"` and `"unitPrice": 98.316`.
-**Say:** "The maker records the offer on-chain. Maker-checker approval publishes it, and both banks' signed intents
-enter the engine."
+**Point at:** the packet HDFC → UMI → CSE → Offer. In the **UMI request** card: `POST …/org1/ReqTransact/TXN-OFFER-HDFC-…?action=CREATE&type=T2BOND`,
+the `UseCase-Id` header, and `contractName: TransactionContract`, `methodName: Create`. In **UMI response**:
+`status: "SUCCESS"`, plus the `LIVE · 200 · … ms` badge when in live mode.
+**Say:** "The maker creates the offer on UMI, the way the UMI Playground does it. Maker-checker approval publishes it,
+and both banks' signed intents reach the CSE's Intent & Constraint Engine."
 
 ### Step 2 · ReqIssue
 **Click:** **Run step 2**.
-**Point at:** the token arriving in the HDFC wallet. In the **Ledger & engine log** (scroll down), point at
-`update_risk(INE-DEMO-001, 8500, 98316444)`.
-**Say:** "The bond is minted as a token and becomes ACTIVE. The risk oracle writes the price and the loan-to-value
-on-chain *as integers*: 98316444 is the price × 10⁶, and 8500 is 85% in basis points. Chaincode never touches floats."
+**Point at:** the token arriving in the HDFC wallet. In the request body: `assetType: T2BOND`, `priceE6: 98316444` and
+`ltvBps: 8500`. In the log: `oracle update_risk(…, ltvBps=8500, priceE6=98316444)`.
+**Say:** "The bond is issued as a T2BOND token on Drunix. The price and loan-to-value go on-chain as integers,
+because chaincode never uses floats."
 
 ### Step 3 · ReqQuery
 **Click:** **Run step 3**.
-**Point at:** the query going out and the response coming back from the read-only ledger.
-**Say:** "HSBC independently checks the asset and the offer. The engine validates signatures, KYC, matching terms and
-funds before anything is locked."
+**Point at:** the round trip HSBC ⇄ UMI ⇄ Drunix, and the two tabs in **UMI request** (asset, then transaction, both
+sent as `org2`). In the log: `validate(): signatures ✓ · KYC ✓ · constraints ✓ · funds ✓`.
+**Say:** "HSBC independently reads the asset and the offer. The CSE validates both intents before anything is locked."
 
 ### Step 4 · ReqSettle (the key moment)
-**Click:** **Run step 4**, then stop talking for about 3 seconds and let the animation play.
+**Click:** **Run step 4**, then pause for about 3 seconds and let it play.
 
-<img src="images/03-dvp-in-flight.png" width="720" alt="Atomic DvP in flight">
+<img src="images/03-dvp-in-flight.png" width="720" alt="Atomic DvP">
 
 **Point at:**
-1. The validator chips lighting up. HDFC, HSBC and Citi **sign**, and BofA stays **silent**: "3/4 signatures · quorum 3".
-2. The two packets, **BOND-1 one way and wCBDC the other, moving at the same time**.
-3. Scroll down to **Wallet balances**. HDFC is +₹98,316, HSBC is −₹98,316 and holds 1,000 BOND-1.
+1. **FastrPay CSE / DCE · BFT batch consensus:** DCE-HDFC, DCE-HSBC and DCE-Citi **signed**, DCE-BofA **silent**
+   ("3/4 DCE signatures · quorum 3").
+2. The two lanes, **Drunix · SettleLeg** and **wCBDC Platform · Debit**, moving **at the same moment**.
+3. The log, in the same order as the sequence diagram: `Earmark` → `Earmark ACK` → `LockAsset` → `Commit event: LOCKED`
+   → `commit decision + proof` → `Debit` + `SettleLeg` → `Debit receipt` → `Commit event: TRANSFERRED` →
+   `SETTLED + proof ref`.
+4. **UMI request:** `POST …/ReqSettle/SETTLE-T2BOND-…` with `contractName: InterLedgerContract`, `action: STT3`
+   and the SILT + SI13 instructions.
+5. Scroll down to **Wallet balances**: HDFC +₹98,316; HSBC −₹98,316 and now holds 1,000 T2BOND.
 
 **Say:**
-- "This is delivery-versus-payment. The bond is locked, the cash is earmarked, and only then are both legs exchanged
-  in a single atomic step. Either both legs settle or neither does."
-- "Four bank validators sign the batch. One is faulty and stays silent, but three of four is still a quorum,
-  so the trade goes through."
-- "Look at the log: lock, earmark, commit, debit, settle_leg. Every state change carries a hash in an audit chain."
+- "The CSE builds a batch, and the DCE nodes run BFT consensus. One is faulty, but three of four is a quorum."
+- "Cash is earmarked on the wCBDC Platform and the bond is locked on Drunix. Only when both are reserved does the
+  Proof Service decide the commit. Then the Adapter Hub sends UMI ReqSettle, and debit and transfer happen together."
+- "Both legs settle, or neither does."
 
 ### Steps 5 and 6 · ReqManage and ReqQueryTxn
 **Click:** **Run step 5**, then **Run step 6**.
-**Point at:** "Transaction SETTLED", then in the log
-`audit chain verifies: True reconciliation: {'settled': 1, 'matched': 1, …}`.
-**Say:** "The maker closes the trade, and the counterparty verifies the final state. The engine replays the hash chain
-and reconciles both ledgers. HSBC ends with ₹401,684, exactly the figure in the engine's terminal output."
+**Point at:** `ReqManage … PUBLISHED → SETTLED`, then `audit chain verifies: True`, and the final log line
+`trade confirmation → HSBC · delivery confirmation → HDFC · proof PRF-…`.
+**Say:** "The maker closes the trade with the settlement ID and proof ref. The counterparty verifies it, and both sides
+get their confirmation. HSBC ends with ₹401,684, the same figure as the engine's terminal run."
 
-> **Tip:** click any step circle to go back and show that step again. It doesn't re-run anything.
-
----
-
-## 3. Atomic failure (1:00)
-
-**Click:** under **Faulty validators**, select **2**. Then click **Run full flow**.
-
-<img src="images/10-bft-rejected.png" width="720" alt="BFT rejection">
-
-**Point at:** step 4 turns into a red ✕, the validator chips show 2 signed and 2 silent, and the pill reads
-"No BFT quorum · batch REJECTED · nothing moved". The trade ticket shows **FAILED**, and **Wallet balances** are
-unchanged.
-
-**Say:** "Now two validators fail. Two of four isn't a quorum, so the engine rejects the batch *before* locking anything.
-Nothing moved: no half-settled trade and no stuck cash. That's the atomicity guarantee."
-
-**Click:** set **Faulty validators** back to **1** before moving on.
+> **Tip:** click any step circle to show that step's request and response again. Nothing is re-sent.
 
 ---
 
-## 4. Swap (1:00)
+## 3. When things go wrong (1:30)
 
-**Click:** **Swap**.
+### Quorum lost
+**Click:** **CSE scenario → Quorum lost**, then **Run full flow**.
+**Point at:** step 4 shows a red ✕; the panel reads "2/4 DCE signatures"; the pill reads "No BFT quorum · batch REJECTED".
+**UMI request** says *"Not sent: the CSE rejected the batch…"*. Balances are unchanged, and steps 5–6 are locked.
+**Say:** "Two DCE nodes fail, so there's no quorum. The CSE rejects the batch before reserving anything, and no
+settlement is ever sent to UMI."
 
-**Point at:** the **Trade ticket** now has three legs: BOND-1 HDFC → HSBC, BOND-2 HSBC → HDFC, and a ₹1,790 wCBDC leg.
+### Lock expires
+**Click:** **CSE scenario → Lock expires**, then **Run full flow**.
 
-**Say:** "A swap exchanges two bonds. Both are priced on the same Vasicek curve: the 2-year bond at 98.316 and a
-3-year bond at 96.526. Only the ₹1,790 value gap moves in cash."
+<img src="images/27-lock-expired.png" width="720" alt="Lock expired">
 
-**Click:** **Run full flow**. When it finishes, click the **ReqSettle** (step 4) circle.
+**Point at:** both lanes marked **released**; the log `Commit event: LOCKED` → `expiry reached before commit decision`
+→ `ReleaseLock` → `ReleaseEarmark` → `ABORTING → RELEASED`.
+**Say:** "This time the legs were reserved, but the expiry passed before the commit decision. The CSE releases the
+lock and the earmark. The owner is unchanged and the cash is free: the alt path in the sequence diagram."
 
-<img src="images/09-swap-settled.png" width="720" alt="Swap settled">
-
-**Point at:** the three lanes settled together.
-**Say:** "Three legs, one atomic settlement."
-
----
-
-## 5. Bid (1:00)
-
-**Click:** **Bid**.
-
-**Point at:** **Counterparty** now reads "Best bidder", and the new **Bid book** card shows Citi 98.255 (**WINNER**),
-HSBC 98.132 and Bank of America 98.073, each with its distance from fair value.
-
-**Say:** "Here HDFC auctions the bond. The other three banks submit signed bids, and the engine takes the best one.
-Citi wins at 98.255, slightly under fair value."
-
-**Click:** **Run step 1**. **Point at:** the `[bid]` lines in the log and `"counterparty": "OPEN_AUCTION"` in the
-request preview. Then click **Run full flow** to finish. It continues from step 2.
-
-> **Optional, Buy (20 seconds):** click **Buy** and point at the trade ticket: the legs flip. HDFC now pays and HSBC
-> delivers. Same six steps.
+**Click:** set **CSE scenario** back to **Settles**.
 
 ---
 
-## 6. Where the price comes from (2:30)
+## 4. Swap and Bid (1:30)
 
-**Click:** the **Bond Pricing** tab.
+**Click:** **Swap**. **Point at:** the ticket's three legs (two T2BOND assets and a ₹1,790 wCBDC gap).
+**Click:** **Run full flow**, then the step 4 circle.
+**Say:** "A swap: two bonds on the same Vasicek curve, 98.316 and 96.526, and only the ₹1,790 difference moves in cash.
+Step 2 issued one asset on org1 and one on org2, and step 4 settles all three legs atomically."
 
-<img src="images/14-pricing-overview.png" width="720" alt="Bond Pricing tab">
+**Click:** **Bid**. **Point at:** the **Bid book**: Citi 98.255 **WINNER**, HSBC 98.132, BofA 98.073.
+**Click:** **Run step 1**. **Point at:** `counterparty: "OPEN_AUCTION"`, the bids and `winningBid` in the request.
+**Say:** "HDFC auctions the bond; the best signed bid wins and goes to settlement." Then click **Run full flow** to finish.
 
-**Point at:** the pipeline strip: r0 7.1199% → P(0,2y) 0.86802 → 98.316 → 85.0% → 8500 bps → ₹41,784.
+---
 
-**Say:** "This is the pipeline behind that 98.316, computed live in the browser."
+## 5. Where the price comes from (2:30)
 
-Walk through the cards from left to right and top to bottom:
+**Click:** **Bond Pricing**. **Point at:** the pipeline strip (r0 7.1199% → P(0,2y) 0.86802 → 98.316 → 85.0% →
+8500 bps → ₹41,784).
 
 | Card | Point at | Say |
 | --- | --- | --- |
-| **1 · Kalman** | Three quotes → 7.1199%; gain k falling 0.498 → 0.333 | "Noisy market quotes are filtered into one clean starting rate. The filter trusts new quotes less as it becomes more confident." |
-| **2 · Vasicek** | Fan chart; hover over it to show the tooltip | "Rates are mean-reverting: they wander but get pulled back toward 7%. P(0,2y) has a closed form, 0.86802, and 100,000 Monte Carlo paths land within 0.0001 of it." |
-| **3 · Bond price** | Year 1 and 2 rows, then **98.316** | "Each cashflow is discounted on the Vasicek curve plus a 150 bp credit spread." |
-| **4 · Risk → LTV** | `1 − (10% + 4 × 1.14%) = 85.0%`, ltvBps 8500, priceE6 | "Expected shortfall drives a dynamic loan-to-value, which is written on-chain as integers." |
-| **5 · Collateral** | Venue_C 30,000 + Venue_A 11,784, rate 9.00% | "The bond can be pledged to borrow against. The router fills the cheapest venue first." |
+| **1 · Kalman** | 3 quotes → 7.1199% | "Noisy quotes filtered into one starting rate." |
+| **2 · Vasicek** | Fan chart (hover); P(0,2y) 0.86802 vs Monte Carlo | "Mean-reverting rates; closed form and 100,000 simulated paths agree within 0.0001." |
+| **3 · Bond price** | 98.316 | "Each cashflow discounted on the curve plus a 150 bp spread." |
+| **4 · Risk → LTV** | 85.0%, 8500, 98316444 | "Expected shortfall sets the LTV, and these integers are what ReqIssue sent." |
+| **5 · Collateral** | Venue_C 30,000 + Venue_A 11,784, 9.00% | "Pledge and borrow; cheapest venue first." |
 
-### Live "what-if" moves (pick two or three)
+Live "what-if" moves (pick two or three):
 
-Make each change, call out the new number, and move on. The Monte Carlo tile shows **running** for about a second
-after a rate change, which is expected.
-
-| Change | Result to call out | Line to say |
+| Change | Result | Line |
 | --- | --- | --- |
-| Drag **b** (long-run rate) to **8.00%** | Price **97.738**, P(0,2y) 0.86263 | "Higher expected rates, lower bond price." |
-| Drag **σ** to **0.030** | The fan chart **widens a lot**, but the price only moves to 98.370 | "More uncertainty, wider paths. In Vasicek, volatility barely moves the price of a short bond." |
-| Set **Spread** to **300** bp | Price **95.518** | "Worse credit means a bigger discount." |
-| Set **ES 99** to **2.00** | LTV **82.0%**, borrow ₹40,309 | "Riskier collateral means you can borrow less against it." |
-| Drag **Borrow share** to **100%** | Borrow ₹83,568, Venue_A takes 53,568, rate **13.00%** | "Higher utilisation means a higher rate, and the router spills into the next venue." |
+| **b** → 8.00% | Price **97.738** | "Higher expected rates, lower price." |
+| **σ** → 0.030 | Fan widens; price only 98.370 | "Volatility barely moves a short bond in Vasicek." |
+| **Spread** → 300 bp | **95.518** | "Worse credit, bigger discount." |
+| **ES 99** → 2.00 | LTV **82.0%**, borrow ₹40,309 | "Riskier collateral, less credit." |
+| **Borrow share** → 100% | ₹83,568, Venue_A 53,568, **13.00%** | "Utilisation drives the rate." |
 
-**Optional tie-back (30 seconds):** with **b** at 8%, open **Trade Flow**. It reopens on the default Sell trade, and
-the ticket now shows unit price 97.738 and ₹97,738. "The trade uses the live model price." Then return to
-**Bond Pricing**.
+**Click:** **Reset to recorded run** before leaving.
 
-**Click:** **Reset to recorded run** before you leave this tab.
-
-> Switching tabs, or changing any pricing input, starts a fresh trade on the Trade Flow tab. Finish the trade
-> section before visiting the other tabs, as in this running order.
+> Switching tabs or changing a pricing input starts a fresh trade on Trade Flow. Finish the trade section first, as in
+> this running order. The UMI mode is kept.
 
 ---
 
-## 7. The engine run (1:00)
+## 6. The engine run (1:00)
 
-**Click:** the **Engine Terminal** tab. The output types itself out. Click **Show all** if you're short of time.
-
-<img src="images/20-terminal-replay.png" width="720" alt="Engine terminal">
-
-**Point at:** STEP 1 r0 = 7.1199%, STEP 3 bond price = 98.316, STEP 5 `HDFC=401,684`, STEP 6
-`{'Venue_C': 30000, 'Venue_A': 11784}`, and the final **DONE** line.
-
-**Say:** "This is the engine's own command-line run of the same pipeline: Kalman, Vasicek, bond price, LTV,
-chain oracle, BFT DvP and the collateral loop, all on one bond. Every number matches what we just saw in the UI.
-And it's live: change an input on the pricing tab and the run changes."
+**Click:** **Engine Terminal** (click **Show all** if you're short of time).
+**Point at:** r0 = 7.1199%, bond price = 98.316, `HDFC=401,684`, `{'Venue_C': 30000, 'Venue_A': 11784}`, **DONE**.
+**Say:** "The engine's own command-line run of the same pipeline: same numbers as the UI. It also uses the DCE nodes
+and the batch states we just saw."
 
 ---
 
-## 8. Close (0:30)
+## 7. Close (0:30)
 
-**Say:**
-- "One bond, priced with a mean-reverting rate model, traded four ways between four banks, and settled atomically
-  against wholesale CBDC with a fault-tolerant validator quorum and a verifiable audit trail."
-- "Settlement takes seconds instead of days, with no counterparty exposure in between."
+**Say:** "One bond, priced with a mean-reverting model, traded four ways on UMI, coordinated by FastrPay's CSE across
+BFT DCE nodes, and settled atomically on Drunix and the wCBDC Platform. When anything fails, nothing moves."
 
 ---
 
 ## The 3-minute version
 
-1. **Trade Flow:** say one line of context, then click **Run full flow** and narrate step 4 as it happens (validators
-   sign, both legs move together). Scroll to **Wallet balances**. *(1:15)*
-2. Set **Faulty validators** to **2** and click **Run full flow**: rejected, nothing moved. *(0:30)*
-3. **Bond Pricing:** point at the pipeline strip, drag **b** to 8% (price 97.738), then **Reset to recorded run**.
-   *(0:45)*
-4. **Engine Terminal:** click **Show all** and point at the **DONE** line. *(0:30)*
+1. **Trade Flow:** say one line on the architecture, then **Run full flow**. Narrate step 4 (DCE signatures, Earmark
+   + LockAsset, both legs move together), then scroll to balances. *(1:15)*
+2. **CSE scenario → Lock expires** → **Run full flow**: released, nothing moved. *(0:30)*
+3. **Bond Pricing:** pipeline strip; **b** → 8% (97.738); **Reset to recorded run**. *(0:45)*
+4. **Engine Terminal → Show all**, then the **DONE** line. *(0:30)*
 
 ---
 
@@ -253,15 +224,15 @@ And it's live: change an input on the pricing tab and the run changes."
 
 | Question | Answer |
 | --- | --- |
-| Is this connected to a real ledger or CBDC? | No. It's a browser-only simulation with dummy data. The maths is real; the ledger, gateway and validators are simulated to show the flow. |
-| What does "atomic" mean here? | Both legs are reserved first (bond locked, cash earmarked) and then exchanged in one step. If anything fails before the commit, both reservations are released. |
-| What if a validator misbehaves? | With n = 4 and f = 1, the engine needs 2f + 1 = 3 signatures. One faulty node is tolerated; two cause a rejection before anything is locked. |
-| Why integers on-chain? | Chaincode must be deterministic across nodes, and floating point isn't. Price × 10⁶ and LTV in basis points avoid that. |
-| Why Vasicek? | It's mean-reverting, has a closed-form zero-coupon price and is simple to explain. Its known limits are that it's a single factor and rates can go negative. |
-| Why is Monte Carlo slightly off the closed form? | Sampling noise. 100,000 paths give a standard error around 0.00003. |
-| Where do VaR and ES come from? | The engine's `risk_metrics()`. In the demo they're inputs taken from that run, so you can see how the LTV responds. |
-| What about the expiry? | Each trade has a one-hour settlement window. In the engine, expiry or a lock failure before commit takes the ABORTING → RELEASED path. The demo shows the BFT-rejection path. |
-| Are these banks participating? | No. They're illustrative names only. |
+| Are these real API calls? | In **Live UMI** mode, yes: each step sends its request to the UMI sandbox through the app's `/api/umi` relay, and the response card shows the sandbox's reply and latency. In **Simulated** mode the same requests are built but answered locally. |
+| Why go through a relay? | Browsers block direct cross-site calls to the sandbox (CORS). The relay is allow-listed to the five UMI endpoints and one configured base URL. |
+| What are org1 and org2? | The UMI sandbox's two institutions. The maker's calls go to org1, the counterparty's to org2. |
+| What is the CSE / DCE? | FastrPay's Coordination & Settlement Engine. Each institution runs a DCE node; the nodes agree on each batch by BFT consensus, and the CSE coordinates the Drunix asset leg with the wCBDC cash leg. |
+| What does "atomic" mean here? | Cash is earmarked and the asset locked first, and both are then exchanged in one committed step. Before the commit decision, any failure releases both (ReleaseLock + ReleaseEarmark). After commit there is no rollback: legs are retried until final. |
+| What if a DCE node misbehaves? | n = 4, f = 1, so 3 signatures are needed. One silent node is tolerated; two cause a REJECTED batch. |
+| Why integers on-chain? | Chaincode must be deterministic, so price × 10⁶ and LTV in basis points avoid floating point. |
+| Why Vasicek? | Mean-reverting, closed-form zero-coupon prices, easy to explain. It's single-factor, and rates can go negative. |
+| Are the banks participating? | No. They're illustrative names only. |
 
 ---
 
@@ -269,12 +240,14 @@ And it's live: change an input on the pricing tab and the run changes."
 
 | Symptom | Fix |
 | --- | --- |
-| Animation looks frozen or packets don't move | You probably switched tabs or windows. Stay on the tab. The step still completes, and **Run again** replays it. |
-| Setup controls are greyed out | A run is in progress. Wait for it to finish, or click **Reset**. |
-| Trade Flow reset itself | Expected after switching tabs (Trade Flow reopens on the default Sell trade) or after changing a pricing input (the trade is rebuilt at the new price). |
-| Numbers don't match the recording | Click **Reset to recorded run** on the Bond Pricing tab, or refresh the page. |
-| Monte Carlo shows "running" | It recomputes for about a second after a rate change. |
-| Anything else | Refresh (`F5`). Nothing is saved, so a refresh always returns to the default state. |
+| UMI connection pill: **Not reachable** | Switch to **Simulated**; the demo is otherwise identical. |
+| A step hangs with "Waiting for the UMI sandbox…" | The sandbox is slow. With fallback on it continues after the timeout (25 s by default; set `UMI_TIMEOUT_MS` lower on the deployment). |
+| Ticket shows **API ERROR** | Fallback was off. Tick it, then click **Run again**. |
+| "relay not available" | The site was deployed without the `api/` folder. Redeploy from `fastrpay-demo` (UMI_INTEGRATION.md § 5). |
+| Animation looks frozen | You switched tabs. Stay on the tab; the step still completes. |
+| Setup controls greyed out | A run is in progress. Wait for it, or click **Reset**. |
+| Numbers don't match the recording | **Bond Pricing → Reset to recorded run**, or refresh. |
+| Anything else | Refresh (`F5`). |
 
 ---
 
@@ -282,11 +255,13 @@ And it's live: change an input on the pricing tab and the run changes."
 
 | Button | Where | What it does |
 | --- | --- | --- |
-| **Run step N** | Trade Flow | Runs the next step only. Reads "All steps done" or "Stopped at step 4" at the end. |
-| **Run full flow / Run again** | Trade Flow | Runs all remaining steps (about 16 s), or replays the same trade from the start. |
-| **Reset** | Trade Flow | New trade with new IDs. Keeps your setup choices. |
-| Step circles 1–6 | Trade Flow | View any step's animation, details and payload without running it. |
-| **Copy** | Request preview | Copies the JSON payload. |
-| **See pricing →** | Trade ticket | Jumps to the Bond Pricing tab. |
-| **Reset to recorded run** | Bond Pricing | Restores the defaults that reproduce the terminal recording. |
-| **Replay / Show all / Copy** | Engine Terminal | Re-types the run, shows it at once, or copies it as text. |
+| **Run step N** | Trade Flow | Runs the next step and its UMI call(s) |
+| **Run full flow / Run again** | Trade Flow | Runs all remaining steps, or, at the end, starts a fresh trade (new IDs) and runs it |
+| **Reset** | Trade Flow | New trade, new IDs |
+| **CSE scenario** | Trade Flow | Settles · Quorum lost · Lock expires |
+| **Simulated / Live UMI** | UMI connection | Where requests are answered |
+| **Test connection** | UMI connection | Checks the sandbox through the relay |
+| **Copy as cURL** | UMI request | Copies the exact call, to paste into a terminal |
+| Step circles 1–6 | Trade Flow | View any step's animation, request and response |
+| **Reset to recorded run** | Bond Pricing | Restores the defaults that reproduce the terminal recording |
+| **Replay / Show all / Copy** | Engine Terminal | Re-types, shows or copies the run |

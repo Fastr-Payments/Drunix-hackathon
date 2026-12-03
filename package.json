@@ -1,0 +1,6 @@
+{
+  "name": "drunix-hackathon",
+  "private": true,
+  "type": "module",
+  "description": "Root wrapper so Vercel can build fastrpay-demo from the repo root. The app lives in fastrpay-demo/."
+}
