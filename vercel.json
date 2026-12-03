@@ -2,5 +2,8 @@
   "framework": null,
   "installCommand": "npm install --prefix fastrpay-demo",
   "buildCommand": "npm run build --prefix fastrpay-demo",
-  "outputDirectory": "fastrpay-demo/dist"
+  "outputDirectory": "fastrpay-demo/dist",
+  "functions": {
+    "api/umi.js": { "maxDuration": 30 }
+  }
 }

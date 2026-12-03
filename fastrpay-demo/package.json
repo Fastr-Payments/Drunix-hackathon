@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock",
     "build": "vite build",
     "preview": "vite preview",
-    "check:quant": "node scripts/check-quant.mjs"
+    "mock:umi": "node scripts/mock-umi.mjs",
+    "check:quant": "node scripts/check-quant.mjs",
+    "check:umi": "node scripts/check-umi.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.72.0",
