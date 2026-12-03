@@ -11,6 +11,11 @@ Everything runs in the browser with dummy numbers. There is no backend, no walle
 
 Bank names are illustrative participants only. No affiliation or endorsement is implied.
 
+## Docs
+
+- [docs/FEATURES.md](docs/FEATURES.md): every feature, with screenshots and diagrams
+- [docs/PRESENTER_GUIDE.md](docs/PRESENTER_GUIDE.md): click-by-click script for presenting the demo live
+
 ## Run locally
 
 ```bash
