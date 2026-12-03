@@ -42,7 +42,6 @@ export default function TerminalReplay({ pricing, mc }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Engine run in the terminal</h1>
-          <p className="mt-1 text-sm text-muted">The output of <code className="font-mono text-[#d4d6dc]">py examples/basic_example.py</code>, rebuilt live from the pricing tab. Change a parameter there and the run updates.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={copy} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line text-sm text-[#d4d6dc] hover:bg-white/5"><Copy className="w-4 h-4" />Copy</button>

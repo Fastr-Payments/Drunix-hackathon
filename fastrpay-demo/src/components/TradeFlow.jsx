@@ -120,9 +120,8 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">DvP lifecycle</h1>
-          <p className="mt-1 text-sm text-muted">Pick a transaction type and two banks, then follow the T2BOND token and its wCBDC payment through six UMI API calls.
-            <span className="ml-2">{live ? <Pill tone="green">Live UMI sandbox</Pill> : <Pill tone="gray">Simulated</Pill>}</span></p>
+          <h1 className="flex items-center gap-3 text-2xl sm:text-3xl font-semibold text-white tracking-tight">DvP lifecycle
+            {live ? <Pill tone="green">Live UMI sandbox</Pill> : <Pill tone="gray">Simulated</Pill>}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={reset} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line text-sm text-[#d4d6dc] hover:bg-white/5"><RotateCcw className="w-4 h-4" />Reset</button>
@@ -146,7 +145,6 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
                 <Seg value={cfg.type} onChange={(type) => set({ type })} disabled={busy}
                   options={Object.entries(TX_TYPES).map(([value, t]) => ({ value, label: t.label }))} />
               </Field>
-              <p className="text-xs text-[#a3a7b0] -mt-1">{TX_TYPES[cfg.type].blurb}</p>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Maker · org1">
                   <select className={inputCls} value={cfg.makerId} disabled={busy} onChange={(e) => set({ makerId: e.target.value })}>
@@ -171,7 +169,6 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
                 <Seg value={cfg.scenario} onChange={(scenario) => set({ scenario })} disabled={busy}
                   options={Object.entries(SCENARIOS).map(([value, s]) => ({ value, label: s.label }))} />
               </Field>
-              <p className="text-[11px] text-muted -mt-1">{SCENARIOS[cfg.scenario].blurb}</p>
             </div>
           </Card>
 
@@ -220,7 +217,6 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-[11px] text-muted">Fair value {trade.p1.toFixed(3)}. Bids are signed intents; the CSE takes the best one to settlement.</p>
             </Card>
           )}
         </aside>
@@ -260,7 +256,6 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
               right={<span className="flex items-center gap-2 text-xs text-muted"><BankBadge bank={info.actor} size="sm" />{info.role}</span>}>
               <div className="rounded-xl border border-sky-400/20 bg-sky-400/5 p-3">
                 <div className="text-sm font-semibold text-sky-300">{info.heading}</div>
-                <p className="mt-1 text-xs text-[#b5b8c0] leading-relaxed">{info.desc}</p>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
                 <div>
@@ -308,8 +303,6 @@ export default function TradeFlow({ pricing, goPricing, umi, setUmi }) {
               })}
             </tbody>
           </table>
-          <p className="mt-3 text-[11px] text-muted">{run.done < 2 ? 'T2BOND appears after ReqIssue (step 2).' : run.done < 4 ? 'Legs move only when the CSE commits (step 4): both together, or neither.'
-            : failed && run.failStep === 3 ? (trade.outcome === 'aborted' ? 'Lock expired: ReleaseLock + ReleaseEarmark. Balances unchanged.' : 'Batch rejected: balances unchanged.') : 'Both legs settled atomically.'}</p>
         </Card>
       </div>
     </div>
@@ -333,11 +326,6 @@ function UmiConnection({ umi, setUmi, disabled }) {
       <div className="space-y-3">
         <Seg value={umi.mode} disabled={disabled} onChange={(mode) => setUmi((u) => ({ ...u, mode }))}
           options={[{ value: 'sim', label: 'Simulated' }, { value: 'live', label: 'Live UMI' }]} />
-        <p className="text-[11px] text-muted">
-          {umi.mode === 'live'
-            ? 'Each step sends its real request to the UMI sandbox through this app\'s /api/umi relay. Maker = org1, counterparty = org2.'
-            : 'Requests are built exactly as for the sandbox, but answered locally. Switch to Live UMI to send them.'}
-        </p>
         <div className="rounded-lg border border-line bg-black/30 px-3 py-2 font-mono text-[11px] text-[#b5b8c0] break-all">
           {(umi.config?.base || UMI.displayBase)}/<span className="text-sky-300">{'{org}'}</span>
         </div>
@@ -350,12 +338,12 @@ function UmiConnection({ umi, setUmi, disabled }) {
             : <Pill tone="red"><WifiOff className="w-3 h-3" />Not reachable{h.upstreamStatus ? ` · HTTP ${h.upstreamStatus}` : ''}{h.error ? ` · ${h.error}` : ''}</Pill>)}
         </div>
         {liveOn && h && !h.ok && (
-          <p className="text-[11px] text-amber-300">The sandbox is not answering right now. Each call will wait for the timeout{umi.fallback ? ', then continue with the simulated result' : ' and the flow will stop'}. For a smooth demo, switch back to Simulated.</p>
+          <p className="text-[11px] text-amber-300">Sandbox unreachable. Switch to Simulated.</p>
         )}
         <label className="flex items-start gap-2 text-[11px] text-[#b5b8c0] cursor-pointer">
           <input type="checkbox" className="mt-0.5 accent-[#9945ff]" checked={umi.fallback} disabled={disabled}
             onChange={(e) => setUmi((u) => ({ ...u, fallback: e.target.checked }))} />
-          If a live call fails, keep going with the simulated result (safe for presentations).
+          Fall back to simulated on error
         </label>
       </div>
     </Card>
@@ -420,7 +408,7 @@ function ResponsePanel({ calls, info, live, apiFail }) {
   let body;
   if (!info.requests.length) body = <p className="px-5 py-4 text-xs text-[#b5b8c0]">{info.skipReason}</p>;
   // calls can be a stale [] for one render while a new trade replaces an aborted one
-  else if (!calls || (Array.isArray(calls) && !calls.length)) body = <p className="px-5 py-4 text-xs text-muted">Run this step to see the {live ? 'sandbox' : 'simulated'} response.</p>;
+  else if (!calls || (Array.isArray(calls) && !calls.length)) body = <p className="px-5 py-4 text-xs text-muted">No response yet</p>;
   else if (calls === 'pending') body = <p className="px-5 py-4 text-xs text-amber-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{live ? 'Waiting for the UMI sandbox…' : 'Simulating…'}</p>;
   else {
     const c = calls[Math.min(sel, calls.length - 1)];

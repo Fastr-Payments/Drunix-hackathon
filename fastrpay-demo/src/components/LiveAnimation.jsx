@@ -129,7 +129,7 @@ function DvpAnim({ trade, phase }) {
 export default function LiveAnimation({ info, trade, phase, block, ms, live }) {
   const dvp = info.anim.kind === 'dvp';
   const bad = dvp && phase === 'done' && !trade.ok;
-  const msg = phase === 'idle' ? 'Press "Run step" to animate this operation'
+  const msg = phase === 'idle' ? 'Ready'
     : dvp
       ? phase === 'running'
         ? { settled: 'DCE nodes signing · Earmark + LockAsset · then Debit + SettleLeg together…', rejected: 'Collecting DCE signatures…', aborted: 'Earmark ACK · Commit event: LOCKED · waiting for commit decision…' }[trade.outcome]

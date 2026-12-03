@@ -282,8 +282,8 @@ export function stepInfo(i, t, pricing) {
       }[t.outcome]();
       return {
         ...(t.ok ? { requests } : notSent(t.outcome === 'rejected'
-          ? 'Not sent: the CSE rejected the batch (no BFT quorum), so no settlement is instructed.'
-          : 'Not sent: the lock expired before the commit decision, so the CSE released both legs instead.')),
+          ? 'Not sent: batch rejected (no BFT quorum)'
+          : 'Not sent: lock expired, both legs released')),
         actor: CSE, role: 'FastrPay CSE / DCE',
         heading: 'Atomic DvP: CSE batch → Drunix + wCBDC (STT3)',
         desc: t.outcome === 'settled'

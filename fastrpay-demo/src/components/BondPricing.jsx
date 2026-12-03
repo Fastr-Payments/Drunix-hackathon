@@ -1,6 +1,6 @@
 import React from 'react';
 import { RotateCcw, ArrowRight, Loader2 } from 'lucide-react';
-import { DEFAULT_PARAMS, VENUES, BOND2_TERMS } from '../lib/quant.js';
+import { DEFAULT_PARAMS, VENUES } from '../lib/quant.js';
 import RateChart from './RateChart.jsx';
 import { Card, Stat, Pill, inputCls, inr, num } from './ui.jsx';
 
@@ -45,7 +45,6 @@ export default function BondPricing({ pricing, setParams, mc }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Pricing the bond with Vasicek</h1>
-          <p className="mt-1 text-sm text-muted">A dummy 8% two-year corporate bond, priced in your browser. The default inputs reproduce the engine run from the terminal recording.</p>
         </div>
         <button onClick={() => setParams(DEFAULT_PARAMS)} disabled={isDefault}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line text-sm text-[#d4d6dc] hover:bg-white/5 disabled:opacity-40"><RotateCcw className="w-4 h-4" />Reset to recorded run</button>
@@ -68,8 +67,7 @@ export default function BondPricing({ pricing, setParams, mc }) {
 
       <div className="grid lg:grid-cols-12 gap-5">
         <Card title="1 · Kalman filter: clean starting rate" className="lg:col-span-4">
-          <p className="text-xs text-[#a3a7b0]">Three noisy yield quotes become one filtered starting rate r0. The gain k = P/(P+R) falls as the filter grows more certain.</p>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {p.quotes.map((q, i) => (
               <NumIn key={i} label={`Quote ${i + 1}`} step="0.01" suffix="%" value={q}
                 onChange={(v) => set({ quotes: p.quotes.map((x, k) => (k === i ? v : x)) })} />
@@ -95,8 +93,8 @@ export default function BondPricing({ pricing, setParams, mc }) {
           </div>
           <div className="mt-4"><RateChart r0={pricing.r0} a={p.a} b={pricing.b} sigma={p.sigma} /></div>
           <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Stat label="Mean after 0.25y" value={`${(pricing.step.mean * 100).toFixed(4)}%`} sub="drifts toward b" />
-            <Stat label="Std dev after 0.25y" value={`${(pricing.step.sd * 100).toFixed(4)}%`} sub={`Z=±1 → ${((pricing.step.mean - pricing.step.sd) * 100).toFixed(2)}–${((pricing.step.mean + pricing.step.sd) * 100).toFixed(2)}%`} />
+            <Stat label="Mean after 0.25y" value={`${(pricing.step.mean * 100).toFixed(4)}%`} />
+            <Stat label="Std dev after 0.25y" value={`${(pricing.step.sd * 100).toFixed(4)}%`} />
             <Stat label="P(0,2y) closed form" value={pricing.zcb2.toFixed(5)} accent />
             <Stat label="Monte Carlo 100k paths" value={mc === null ? <span className="inline-flex items-center gap-2 text-muted text-base"><Loader2 className="w-4 h-4 animate-spin" />running</span> : mc.toFixed(5)}
               sub={mc === null ? 'E[exp(−∫r dt)]' : `diff ${((mc - pricing.zcb2) * 1e5).toFixed(1)}e-5`} />
@@ -124,14 +122,12 @@ export default function BondPricing({ pricing, setParams, mc }) {
           </table>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Stat label="Price per 100 face" value={pricing.bond.price.toFixed(3)} accent />
-            <Stat label={`${num(p.units)} units`} value={inr(pricing.bond.price * p.units)} sub="notional in INR wCBDC" />
+            <Stat label={`${num(p.units)} units`} value={inr(pricing.bond.price * p.units)} />
           </div>
-          <p className="mt-3 text-[11px] text-muted">Swap leg {BOND2_TERMS.isin} ({BOND2_TERMS.coupon}% {BOND2_TERMS.years}Y, {BOND2_TERMS.spreadBps} bp) prices at {pricing.bond2.price.toFixed(3)} on the same curve.</p>
         </Card>
 
         <Card title="4 · Risk → dynamic LTV → chain oracle" className="lg:col-span-6">
-          <p className="text-xs text-[#a3a7b0]">The engine's risk_metrics() gives a 10-day 99% VaR and Expected Shortfall. LTV = 1 − (haircut + k·ES), floored to 50 bp, then written on-chain as integers.</p>
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             <NumIn label="VaR 99" step="0.01" suffix="%" value={p.var99} onChange={(var99) => set({ var99 })} />
             <NumIn label="ES 99" step="0.01" suffix="%" value={p.es99} onChange={(es99) => set({ es99 })} />
             <NumIn label="Haircut" step="1" suffix="%" value={p.haircut} onChange={(haircut) => set({ haircut })} />
@@ -141,8 +137,8 @@ export default function BondPricing({ pricing, setParams, mc }) {
             LTV = 1 − ({p.haircut}% + {p.esMult} × {p.es99.toFixed(2)}%) = {(pricing.risk.raw * 100).toFixed(2)}% → <span className="text-mint">{(pricing.risk.ltv * 100).toFixed(1)}%</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <Stat label="ltvBps" value={pricing.risk.ltvBps} sub="integer, on-chain" />
-            <Stat label="priceE6" value={pricing.priceE6} sub="no floats in chaincode" />
+            <Stat label="ltvBps" value={pricing.risk.ltvBps} />
+            <Stat label="priceE6" value={pricing.priceE6} />
           </div>
           <div className="mt-3 rounded-lg border border-sky-400/20 bg-sky-400/5 px-3 py-2 font-mono text-[11px] text-sky-300">[chain] update_risk(INE-DEMO-001, {pricing.risk.ltvBps}, {pricing.priceE6})</div>
         </Card>
@@ -156,7 +152,7 @@ export default function BondPricing({ pricing, setParams, mc }) {
               <Stat label="Collateral value" value={inr(c.value)} />
               <Stat label={`Limit at ${(pricing.risk.ltv * 100).toFixed(1)}% LTV`} value={inr(c.limit)} />
               <Stat label="Borrowed" value={inr(c.borrow)} accent />
-              <Stat label={`Rate at ${Math.round(c.util * 100)}% utilisation`} value={`${c.rate.toFixed(2)}%`} sub="5% + 8% × utilisation" />
+              <Stat label={`Rate at ${Math.round(c.util * 100)}% utilisation`} value={`${c.rate.toFixed(2)}%`} />
             </div>
           </div>
           <div className="lg:col-span-7">

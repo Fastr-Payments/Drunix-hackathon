@@ -76,8 +76,8 @@ export default function App() {
 
       <footer className="border-t border-line">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-muted">
-          <span>Simulated demo with dummy numbers. Bank names are illustrative participants only; no affiliation or endorsement implied.</span>
-          <span className="font-mono">Kalman → Vasicek → bond price → ES/LTV → chain oracle → BFT DvP → collateral</span>
+          <span>Dummy data · bank names are illustrative only</span>
+          <span className="font-mono">FastrPay · Drunix · wCBDC</span>
         </div>
       </footer>
     </div>
