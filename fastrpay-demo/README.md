@@ -10,6 +10,8 @@ the app can call **live on the UMI sandbox** or simulate locally.
 | **Bond Pricing** | Kalman-filtered rate → Vasicek model (sliders, fan chart, 100k-path Monte Carlo) → bond price → ES-driven LTV → on-chain integers → collateral loop. |
 | **Engine Terminal** | The `examples/basic_example.py` run, regenerated from live numbers. With defaults it matches the recording (r0 7.1199%, P(0,2y) 0.86802, price 98.316, LTV 85.0%, borrow ₹41,784). |
 
+**Live demo: [fastrpay-demo.vercel.app](https://fastrpay-demo.vercel.app)**
+
 Bank names are illustrative participants only. No affiliation or endorsement is implied.
 
 ## Docs
