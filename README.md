@@ -14,7 +14,7 @@ digital tokens with smart contracts that atomically manage ownership, collateral
 | App | Link | Source |
 | --- | --- | --- |
 | **FastrPay DvP demo**: DvP lifecycle, bond pricing, engine terminal | **[fastrpay-demo.vercel.app](https://fastrpay-demo.vercel.app)** | [`fastrpay-demo/`](fastrpay-demo/) |
-| **FastrPay terminal**: trading-terminal UI with an embedded DvP demo | **[drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app)** | [`fastrpay-terminal/`](fastrpay-terminal/) |
+| **FastrPay terminal**: trading-terminal UI with an embedded DvP demo for foreign currency | **[drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app)** | [`fastrpay-terminal/`](fastrpay-terminal/) |
 
 ## ▶ FastrPay DvP demo
 
@@ -73,8 +73,7 @@ Optional environment variables: `UMI_BASE_URL`, `UMI_TIMEOUT_MS`, `UMI_USECASE_I
 
 ## The problem
 
-A tokenised bond trade spans independent, regulated systems. Here those are the bond ledger (**Drunix**) and the
-cash platform (**wCBDC**). Each system finalises its own leg, and nothing makes the two legs conditional on each
+A wholesale trade spans multiple venues - custodians, independent clearing and securities institutions, regulated systems. Here we are referring to a corporate bond, that is anchored on the permissioned ledger (**Drunix**). The purchase is done using wholesale CBDC (**wCBDC**). Each system finalises its own leg, and nothing makes the two legs conditional on each
 other without a custodian or escrow. Whoever moves first is exposed, and a failure on one side leaves a half-done
 trade.
 
@@ -196,8 +195,8 @@ sequenceDiagram
 
 | Path | What it is |
 | --- | --- |
-| [`fastrpay-demo/`](fastrpay-demo/) | **The FastrPay DvP demo** (Vite + React + Tailwind), live at [fastrpay-demo.vercel.app](https://fastrpay-demo.vercel.app). Trade Flow, Bond Pricing and Engine Terminal tabs, the UMI relay, the mock UMI server and docs with screenshots. |
-| [`fastrpay-terminal/`](fastrpay-terminal/) | The earlier FastrPay terminal UI (Vite + React): a trading-terminal style front end with an embedded DvP demo (`src/DvPDemo.jsx`). Live at [drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app). |
+| [`fastrpay-demo/`](fastrpay-demo/) | **The FastrPay DvP demo** , live at [fastrpay-demo.vercel.app](https://fastrpay-demo.vercel.app). Trade Flow, Bond Pricing and Engine Terminal tabs, the UMI relay, the mock UMI server and docs with screenshots. |
+| [`fastrpay-terminal/`](fastrpay-terminal/) | The earlier FastrPay terminal UI : a trading-terminal style front end with an embedded DvP demo for foreign currency (`src/DvPDemo.jsx`). Live at [drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app). |
 | [`api/umi.js`](api/umi.js) | Vercel function used when deploying from the repo root. It re-exports `fastrpay-demo/api/umi.js`. |
 | [`vercel.json`](vercel.json), [`package.json`](package.json), [`.vercelignore`](.vercelignore) | Root deployment wrapper, so Vercel builds `fastrpay-demo/` from the repo root. |
 | [`Chaincode`](Chaincode) | `bondcc`, the Go chaincode for Drunix (Hyperledger Fabric 2.5 compatible). It covers asset tokens (`MintToken`, `GetToken`), KYC (`SetKYC`), the CSE proof verifier (ed25519, threshold of registered DCE nodes), DvP legs (`LockAsset`, `SettleLeg`, `ReleaseLock`) and the collateral pool (`ListAsset`, `UpdateRisk`, `LockCollateral`, `Borrow`, `Repay`, `ReleaseCollateral`, `Liquidate`). Integer-only maths and transaction-timestamp time, for determinism. |
