@@ -9,8 +9,9 @@ function Node({ node, lit, done }) {
   const Icon = ICONS[node.icon];
   return (
     <div className="flex flex-col items-center w-20 sm:w-24 text-center">
-      <div className={`w-14 h-14 rounded-2xl grid place-items-center border transition-all duration-500 ${done ? 'border-mint/60 bg-mint/10 shadow-[0_0_24px_rgba(20,241,149,.2)]'
-        : lit ? 'border-brand/70 bg-brand/15 shadow-[0_0_24px_rgba(153,69,255,.3)]' : 'border-line bg-black/50'}`}>
+      {/* opaque fills so the track line never shows through a node */}
+      <div className={`w-14 h-14 rounded-2xl grid place-items-center border transition-all duration-500 ${done ? 'border-mint/60 bg-[#0f1d19] shadow-[0_0_24px_rgba(20,241,149,.2)]'
+        : lit ? 'border-brand/70 bg-[#1a1229] shadow-[0_0_24px_rgba(153,69,255,.3)]' : 'border-line bg-[#090a0d]'}`}>
         {node.bank ? <BankBadge bank={node.bank} /> : <Icon className={`w-6 h-6 ${done ? 'text-mint' : lit ? 'text-[#c9a3ff]' : 'text-[#7d818c]'}`} />}
       </div>
       <div className="mt-2 text-xs font-semibold text-white truncate max-w-full">{node.bank ? node.bank.short : node.label}</div>
@@ -67,7 +68,7 @@ function Lane({ label, sub, from, to, color, reverse, phase, failed, delay }) {
       <div className={`relative h-0.5 ${failed && done ? 'bg-red-400/30' : 'bg-white/10'}`}>
         {done && !failed && <div className="h-full" style={{ background: color }} />}
         {running && !failed && (
-          <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold text-black"
+          <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold text-black whitespace-nowrap"
             style={{ background: color, boxShadow: `0 0 14px ${color}`, left: reverse ? '100%' : '0%', animation: `${reverse ? 'travel-back' : 'travel'} 1200ms ease-in-out ${delay}ms forwards` }}>
             {label.split(' ')[0]}
           </span>
