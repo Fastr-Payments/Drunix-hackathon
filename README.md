@@ -14,7 +14,7 @@ digital tokens with smart contracts that atomically manage ownership, collateral
 | App | Link | Source |
 | --- | --- | --- |
 | **FastrPay DvP demo**: DvP lifecycle, bond pricing, engine terminal | **[fastrpay-demo.vercel.app](https://fastrpay-demo.vercel.app)** | [`fastrpay-demo/`](fastrpay-demo/) |
-| **FastrPay terminal**: trading-terminal UI with an embedded DvP demo for foreign currency | **[drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app)** | [`fastrpay-terminal/`](fastrpay-terminal/) |
+| **To be Discussed further - FastrPay terminal**: trading-terminal UI with an embedded DvP demo for foreign currency | **[drunix-hackathon.vercel.app](https://drunix-hackathon.vercel.app)** | [`fastrpay-terminal/`](fastrpay-terminal/) |
 
 ## ▶ FastrPay DvP demo
 
