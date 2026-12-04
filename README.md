@@ -22,7 +22,7 @@ digital tokens with smart contracts that atomically manage ownership, collateral
 
 [![FastrPay DvP lifecycle demo](fastrpay-demo/docs/images/05-sell-complete.png)](https://fastrpay-demo.vercel.app)
 
-The demo is a browser app (Vite + React, deployable on Vercel). It shows a tokenised bond (**T2BOND** on **Drunix**)
+The demo is a browser app (React, deployable on Vercel). It shows a tokenised bond (**T2BOND** on **Drunix**)
 settling delivery-versus-payment against wholesale CBDC (**wCBDC Platform**), coordinated by the **FastrPay CSE /
 DCE**. Trades enter through the **Marketplace / UMI** APIs, which the app can call **live on the UMI sandbox** or
 simulate locally.
@@ -81,7 +81,7 @@ A trade also has to pass constraints, checks and rules along the way. These are 
 need cross-border authentication or authorisation. So the hard part is coordination, not execution: execution
 commoditises, coordination does not.
 
-## The solution: separate coordination from execution
+## The solution: separation of responsibilities. abstracting coordination from execution.
 
 The **Coordination State Engine (CSE)** decides when both legs are cleared. It runs as a network of
 institution-operated **Distributed Coordination Engine (DCE)** nodes and never holds funds or assets.
